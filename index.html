@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b0c">
+  <title>Solstitia et Aequinoctia</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b0c;
+      --surface: #111517;
+      --surface-2: #151b1d;
+      --line: #283033;
+      --line-soft: #202729;
+      --text: #ece9df;
+      --muted: #9ba3a1;
+      --faint: #67716f;
+      --gold: #d7b66f;
+      --gold-soft: #927a49;
+      --blue: #79b7e6;
+      --blue-dark: #285779;
+      --green: #a0b69d;
+      --danger: #d58c80;
+      --serif: Georgia, "Times New Roman", serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% -22%, rgba(185, 150, 82, .105), transparent 46%),
+        var(--bg);
+    }
+    button, input, select { font: inherit; }
+    button, select, input { color: var(--text); }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+    .shell { width: min(1160px, calc(100% - 40px)); margin: 0 auto; padding: 34px 0 52px; }
+    .topbar { display: flex; justify-content: space-between; align-items: end; gap: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+    .brand { min-width: 260px; }
+    .brand h1 {
+      margin: 0;
+      color: var(--text);
+      font: 500 clamp(25px, 3vw, 35px)/1.15 var(--serif);
+      letter-spacing: .105em;
+    }
+    .brand-rule { width: 78px; height: 1px; margin-top: 14px; background: var(--gold-soft); }
+    .controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 16px; }
+    .control { display: grid; gap: 7px; min-width: 142px; }
+    .clock-readout { min-height: 40px; display: flex; align-items: center; color: var(--gold); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .control label, .eyebrow, .filter-label {
+      color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase;
+    }
+    select, input[type="number"] {
+      min-height: 40px; border: 1px solid var(--line); border-radius: 4px;
+      background: #101516; padding: 0 12px; font-size: 13px;
+    }
+    select:hover, input[type="number"]:hover { border-color: #4a5554; }
+    .main-grid { display: grid; grid-template-columns: minmax(260px, .95fr) minmax(270px, .9fr) minmax(300px, 1.12fr); gap: 14px; margin-top: 22px; align-items: stretch; }
+    .panel { border: 1px solid var(--line); border-radius: 5px; background: linear-gradient(145deg, rgba(255,255,255,.018), transparent 55%), var(--surface); }
+    .event-panel, .countdown-panel { min-height: 300px; padding: 24px 25px; }
+    .event-panel { display: flex; flex-direction: column; align-items: stretch; }
+    .event-panel > .eyebrow { margin-bottom: 0; }
+    .event-content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; text-align: center; }
+    .event-actions { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin-top: 14px; }
+    .eyebrow { margin: 0 0 24px; }
+    .event-name { margin: 0; font: 500 clamp(25px, 2.5vw, 32px)/1.18 var(--serif); letter-spacing: .005em; }
+    .event-icon { display: inline-block; margin-right: 5px; font-family: sans-serif; font-size: .77em; vertical-align: .08em; }
+    .event-date { margin: 18px 0 5px; color: var(--muted); font-size: 13px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+    .event-time-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
+    .event-time { color: var(--gold); font-size: 15px; font-variant-numeric: tabular-nums; }
+    .copy-button {
+      min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px;
+      background: #151b1d; color: #d6d6cd; cursor: pointer; font-size: 11px;
+      transition: border-color .18s, background .18s;
+    }
+    .copy-button:hover { border-color: var(--gold-soft); background: #1a2021; }
+    .copy-status { min-height: 16px; margin-top: 8px; color: var(--green); font-size: 11px; }
+    .countdown-actions .copy-status { margin-top: 0; }
+    .countdown-panel { display: flex; flex-direction: column; justify-content: space-between; }
+    .countdown-panel .eyebrow { margin-bottom: 0; }
+    .countdown { display: grid; justify-items: center; gap: 13px; margin: auto 0; padding: 20px 0; text-align: center; }
+    .countdown-days { color: var(--text); font: 400 clamp(29px, 3vw, 38px)/1 var(--serif); font-variant-numeric: tabular-nums; }
+    .countdown-clock { color: var(--gold); font: 400 clamp(26px, 2.8vw, 34px)/1.15 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .countdown-clock small { color: var(--muted); font: 600 10px/1 system-ui, sans-serif; letter-spacing: .13em; }
+    .countdown-actions { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; }
+    .event-actions .copy-status, .countdown-actions .copy-status { margin-top: 0; text-align: center; }
+    .orbit-panel { min-height: 300px; padding: 8px 12px 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+    .orbit-title { align-self: flex-start; margin: 13px 10px 0; color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; }
+    .orbit-svg { width: min(100%, 340px); height: auto; overflow: visible; margin: 0 auto; }
+    .orbit-ring { fill: none; stroke: #46504e; stroke-width: 1.2; stroke-dasharray: 2.2 5.2; }
+    .orbit-node { fill: var(--bg); stroke: var(--gold-soft); stroke-width: 1.5; }
+    .orbit-abbr { fill: #b7bdb5; font: 600 9px system-ui, sans-serif; letter-spacing: .13em; }
+    .orbit-sun-halo { fill: rgba(215,182,111,.08); }
+    .orbit-sun-core { fill: #e2bd70; filter: drop-shadow(0 0 8px rgba(226,189,112,.55)); }
+    .orbit-sun-rays { stroke: #c69d54; stroke-width: 1.3; stroke-linecap: round; opacity: .85; }
+    .earth-halo { fill: rgba(121,183,230,.16); }
+    .earth-core { fill: var(--blue); stroke: #d0eaff; stroke-width: 1.2; filter: drop-shadow(0 0 5px rgba(121,183,230,.62)); transition: cx .8s linear, cy .8s linear; }
+    .orbit-caption { margin: -3px 0 0; color: var(--faint); font-size: 10px; letter-spacing: .04em; text-align: center; }
+    .other-panel { margin-top: 16px; padding: 22px 24px 10px; }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; padding-bottom: 17px; border-bottom: 1px solid var(--line-soft); }
+    .section-head h2 { margin: 0; font: 500 22px/1.2 var(--serif); }
+    .filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-left: auto; }
+    .filter { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .filter.year { width: auto; min-width: 0; }
+    .filter-label { white-space: nowrap; }
+    .filter select { min-height: 36px; font-size: 12px; }
+    .event-list { display: grid; }
+    .other-event { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 15px 2px; border-bottom: 1px solid var(--line-soft); }
+    .other-event:last-child { border-bottom: 0; }
+    .other-event-name { color: var(--text); font: 400 17px/1.35 var(--serif); }
+    .other-event-date { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .empty-state { padding: 24px 0; color: var(--muted); font-size: 13px; }
+    .footer { padding-top: 22px; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; color: var(--faint); font-size: 10px; letter-spacing: .04em; }
+    .error-box { margin-top: 24px; padding: 20px 22px; border: 1px solid #76534d; border-radius: 4px; background: #201716; color: #e7c5be; line-height: 1.6; font-size: 13px; }
+    .error-box code { color: #fff0d0; }
+    [hidden] { display: none !important; }
+    @media (max-width: 930px) {
+      .main-grid { grid-template-columns: 1fr 1fr; }
+      .orbit-panel { grid-column: 1 / -1; min-height: 270px; }
+      .orbit-svg { width: min(100%, 310px); }
+    }
+    @media (max-width: 650px) {
+      .shell { width: min(100% - 26px, 520px); padding-top: 23px; }
+      .topbar { align-items: flex-start; flex-direction: column; gap: 21px; }
+      .controls { width: 100%; justify-content: flex-start; }
+      .control { flex: 1 1 140px; }
+      .main-grid { grid-template-columns: 1fr; }
+      .event-panel, .countdown-panel { min-height: 235px; }
+      .orbit-panel { grid-column: auto; }
+      .other-panel { padding: 18px 16px 8px; }
+      .section-head { align-items: flex-start; flex-direction: column; }
+      .filters { width: 100%; }
+      .filter.year { flex: 0 0 100px; }
+      .other-event { grid-template-columns: 1fr; gap: 6px; }
+      .other-event-date { text-align: left; white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>SOLSTITIA &amp; AEQUINOCTIA</h1>
+        <div class="brand-rule"></div>
+      </div>
+      <div class="controls" aria-label="Display settings">
+        <div class="control">
+          <label for="hemisphere">Hemisphere</label>
+          <select id="hemisphere">
+            <option value="South" selected>Southern</option>
+            <option value="North">Northern</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="utcOffset">UTC offset</label>
+          <select id="utcOffset"></select>
+        </div>
+        <div class="control">
+          <label for="currentClock">Current time</label>
+          <output id="currentClock" class="clock-readout">—</output>
+        </div>
+      </div>
+    </header>
+
+    <div id="loading" class="empty-state" role="status">Loading event data…</div>
+    <div id="loadError" class="error-box" hidden></div>
+
+    <div id="app" hidden>
+      <section class="main-grid" aria-label="Next astronomical event">
+        <article class="panel event-panel">
+          <p class="eyebrow">Upcoming Event</p>
+          <div class="event-content">
+            <h2 id="nextEventName" class="event-name">—</h2>
+            <p id="nextEventDate" class="event-date">—</p>
+            <div class="event-time-row">
+              <span id="nextEventTime" class="event-time">—</span>
+            </div>
+          </div>
+          <div class="event-actions">
+            <button id="copyButton" class="copy-button" type="button">Copy</button>
+            <div id="copyStatus" class="copy-status" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <article class="panel countdown-panel">
+          <p class="eyebrow">Countdown</p>
+          <div class="countdown" aria-live="off">
+            <div id="countdownDays" class="countdown-days" hidden></div>
+            <div class="countdown-clock"><span id="countdownClock">—</span> <small>HRS.</small></div>
+          </div>
+          <div class="countdown-actions">
+            <button id="countdownCopyButton" class="copy-button" type="button" disabled>Copy</button>
+            <div id="countdownCopyStatus" class="copy-status" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <article class="panel orbit-panel" aria-label="Earth's position in its annual orbit">
+          <p class="orbit-title">Annual orbit</p>
+          <svg class="orbit-svg" viewBox="0 0 360 340" role="img" aria-labelledby="orbitSvgTitle orbitSvgDesc">
+            <title id="orbitSvgTitle">Earth orbiting the Sun</title>
+            <desc id="orbitSvgDesc">A conceptual circular orbit. December solstice is at the top, March equinox at the right, June solstice at the bottom, and September equinox at the left.</desc>
+            <circle class="orbit-ring" cx="180" cy="170" r="112"></circle>
+            <circle class="orbit-node" cx="180" cy="58" r="4"></circle>
+            <circle class="orbit-node" cx="292" cy="170" r="4"></circle>
+            <circle class="orbit-node" cx="180" cy="282" r="4"></circle>
+            <circle class="orbit-node" cx="68" cy="170" r="4"></circle>
+            <!-- Month names and their event tags are grouped so each pair moves together. Both solstice pairs are shifted 5 SVG units upward. -->
+            <g class="orbit-solstice-label" transform="translate(0,-5)">
+              <text class="orbit-abbr" x="180" y="30" text-anchor="middle">DECEMBER</text>
+              <text class="orbit-abbr" x="180" y="43" text-anchor="middle" opacity=".55">SOLSTICE</text>
+            </g>
+            <!-- Equinox labels moved 5 SVG units farther outward from the previous x=330/30 positions. Rollback: x=330/30; earlier baseline: x=322/37. -->
+            <text class="orbit-abbr" x="335" y="164" text-anchor="middle">MARCH</text>
+            <g class="orbit-solstice-label" transform="translate(0,-5)">
+              <text class="orbit-abbr" x="180" y="313" text-anchor="middle">JUNE</text>
+              <text class="orbit-abbr" x="180" y="328" text-anchor="middle" opacity=".55">SOLSTICE</text>
+            </g>
+            <text class="orbit-abbr" x="25" y="164" text-anchor="middle">SEPTEMBER</text>
+            <text class="orbit-abbr" x="335" y="184" text-anchor="middle" opacity=".55">EQUINOX</text>
+            <text class="orbit-abbr" x="25" y="184" text-anchor="middle" opacity=".55">EQUINOX</text>
+            <g class="sun">
+              <circle class="orbit-sun-halo" cx="180" cy="170" r="28"></circle>
+              <g class="orbit-sun-rays">
+                <path d="M180 132v7 M180 201v7 M142 170h7 M211 170h7 M153 143l5 5 M202 192l5 5 M207 143l-5 5 M158 192l-5 5"></path>
+              </g>
+              <circle class="orbit-sun-core" cx="180" cy="170" r="15"></circle>
+            </g>
+            <g id="earthMarker">
+              <circle class="earth-halo" cx="292" cy="170" r="11"></circle>
+              <circle id="earthDot" class="earth-core" cx="292" cy="170" r="6"></circle>
+            </g>
+          </svg>
+        </article>
+      </section>
+
+      <section class="panel other-panel" aria-labelledby="otherHeading">
+        <div class="section-head">
+          <h2 id="otherHeading">Event Calendar</h2>
+          <div class="filters">
+            <div class="filter year">
+              <label class="filter-label" for="yearFilter">Year</label>
+              <select id="yearFilter" aria-label="Select year"></select>
+            </div>
+          </div>
+        </div>
+        <div id="otherEvents" class="event-list" aria-live="polite"></div>
+      </section>
+
+      <footer class="footer">
+        <span>★ Ing. Ax! | optimizacionfactorial@gmail.com</span>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    'use strict';
+
+    // Keep this vector synchronized with the project's fixed-offset selector.
+    const UTC_OFFSETS = [
+      "-12:00", "-11:00", "-10:00", "-09:30", "-09:00",
+      "-08:00", "-07:00", "-06:00", "-05:00", "-04:00",
+      "-03:30", "-03:00", "-02:00", "-01:00",
+      "+00:00",
+      "+01:00", "+02:00", "+03:00", "+03:30", "+04:00",
+      "+04:30", "+05:00", "+05:30", "+05:45", "+06:00",
+      "+06:30", "+07:00", "+08:00", "+08:45", "+09:00",
+      "+09:30", "+10:00", "+10:30", "+11:00", "+12:00",
+      "+12:45", "+13:00", "+13:45", "+14:00"
+    ];
+
+    const EVENT_TAGS = [
+      "☀️ Solstitium Aestivum",
+      "🍂 Aequinoctium Autumnale",
+      "❄️ Solstitium Hibernum",
+      "🌱 Aequinoctium Vernum"
+    ];
+
+    const SEASON_TAG = {
+      summer: EVENT_TAGS[0],
+      autumn: EVENT_TAGS[1],
+      winter: EVENT_TAGS[2],
+      spring: EVENT_TAGS[3]
+    };
+
+    const EVENT_FIELDS = [
+      { field: 'march_equinox', type: 'march', position: 0 },
+      { field: 'june_solstice', type: 'june', position: 90 },
+      { field: 'september_equinox', type: 'september', position: 180 },
+      { field: 'december_solstice', type: 'december', position: 270 }
+    ];
+
+    const SOUTH_SEASONS = {
+      march: 'autumn', june: 'winter', september: 'spring', december: 'summer'
+    };
+    const NORTH_SEASONS = {
+      march: 'spring', june: 'summer', september: 'autumn', december: 'winter'
+    };
+
+    const elements = {
+      hemisphere: document.getElementById('hemisphere'),
+      utcOffset: document.getElementById('utcOffset'),
+      currentClock: document.getElementById('currentClock'),
+      loading: document.getElementById('loading'),
+      loadError: document.getElementById('loadError'),
+      app: document.getElementById('app'),
+      nextName: document.getElementById('nextEventName'),
+      nextDate: document.getElementById('nextEventDate'),
+      nextTime: document.getElementById('nextEventTime'),
+      countdownDays: document.getElementById('countdownDays'),
+      countdownClock: document.getElementById('countdownClock'),
+      copyButton: document.getElementById('copyButton'),
+      copyStatus: document.getElementById('copyStatus'),
+      countdownCopyButton: document.getElementById('countdownCopyButton'),
+      countdownCopyStatus: document.getElementById('countdownCopyStatus'),
+      yearFilter: document.getElementById('yearFilter'),
+      otherEvents: document.getElementById('otherEvents'),
+      earthHalo: document.querySelector('#earthMarker .earth-halo'),
+      earthDot: document.getElementById('earthDot')
+    };
+
+    let allEvents = [];
+    let eventsByYear = new Map();
+    let minYear = null;
+    let maxYear = null;
+    let currentNextEvent = null;
+    let currentCountdownText = '';
+    let currentOffset = '-03:00';
+
+    function offsetMinutes(offset) {
+      const match = /^([+-])(\d{2}):(\d{2})$/.exec(offset);
+      if (!match) throw new Error(`Invalid UTC offset: ${offset}`);
+      const minutes = Number(match[2]) * 60 + Number(match[3]);
+      return match[1] === '-' ? -minutes : minutes;
+    }
+
+    function offsetLabel(offset) {
+      return `UTC${offset.startsWith('-') ? '−' : '+'}${offset.slice(1)}`;
+    }
+
+    function parseUtcTimestamp(value) {
+      const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2})\.(\d{2})\.(\d{2})$/.exec(value);
+      if (!match) throw new Error(`Invalid event timestamp: ${value}`);
+      const [, y, mo, d, h, mi, s] = match;
+      const parts = [y, mo, d, h, mi, s].map(Number);
+      if (parts[3] > 23 || parts[4] > 59 || parts[5] > 59) {
+        throw new Error(`Invalid time in event timestamp: ${value}`);
+      }
+      const timestamp = Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4], parts[5]);
+      const check = new Date(timestamp);
+      if (check.getUTCFullYear() !== Number(y) || check.getUTCMonth() !== Number(mo) - 1 || check.getUTCDate() !== Number(d)) {
+        throw new Error(`Invalid calendar date in event timestamp: ${value}`);
+      }
+      return timestamp;
+    }
+
+    function pad2(value) { return String(value).padStart(2, '0'); }
+
+    function localParts(utcTimestamp, offset = currentOffset) {
+      const shifted = new Date(utcTimestamp + offsetMinutes(offset) * 60000);
+      return {
+        year: shifted.getUTCFullYear(),
+        month: shifted.getUTCMonth() + 1,
+        day: shifted.getUTCDate(),
+        hour: shifted.getUTCHours(),
+        minute: shifted.getUTCMinutes(),
+        second: shifted.getUTCSeconds()
+      };
+    }
+
+    function formatLocalDate(utcTimestamp) {
+      const p = localParts(utcTimestamp);
+      return `${p.year}-${pad2(p.month)}-${pad2(p.day)}`;
+    }
+
+    function formatLocalTime(utcTimestamp, separator = ':') {
+      const p = localParts(utcTimestamp);
+      return `${pad2(p.hour)}${separator}${pad2(p.minute)}${separator}${pad2(p.second)}`;
+    }
+
+    function eventSeason(type, hemisphere = elements.hemisphere.value) {
+      const map = hemisphere === 'South' ? SOUTH_SEASONS : NORTH_SEASONS;
+      return SEASON_TAG[map[type]];
+    }
+
+    function buildEvents(documentData) {
+      if (!documentData || documentData.schema_version !== 1 || !Array.isArray(documentData.events)) {
+        throw new Error('Events.json has an unsupported or invalid data structure.');
+      }
+      const result = [];
+      let previousTimestamp = -Infinity;
+      for (const record of documentData.events) {
+        if (!Number.isInteger(record.year)) throw new Error('An event record has an invalid year.');
+        const yearEvents = [];
+        for (const meta of EVENT_FIELDS) {
+          const value = record[meta.field];
+          if (typeof value !== 'string') throw new Error(`Year ${record.year} is missing ${meta.field}.`);
+          const timestamp = parseUtcTimestamp(value);
+          if (new Date(timestamp).getUTCFullYear() !== record.year) {
+            throw new Error(`Year ${record.year} does not match ${meta.field}.`);
+          }
+          if (timestamp <= previousTimestamp) throw new Error('Events must be in chronological order.');
+          previousTimestamp = timestamp;
+          const event = { year: record.year, type: meta.type, position: meta.position, utcValue: value, timestamp };
+          yearEvents.push(event);
+          result.push(event);
+        }
+        eventsByYear.set(record.year, yearEvents);
+      }
+      if (result.length === 0) throw new Error('Events.json contains no event records.');
+      return result;
+    }
+
+    function setOffsetOptions() {
+      const fragment = document.createDocumentFragment();
+      for (const offset of UTC_OFFSETS) {
+        const option = document.createElement('option');
+        option.value = offset;
+        option.textContent = offsetLabel(offset);
+        fragment.append(option);
+      }
+      elements.utcOffset.replaceChildren(fragment);
+      elements.utcOffset.value = currentOffset;
+    }
+
+    function setInitialYear() {
+      const years = Array.from(eventsByYear.keys()).sort((a, b) => a - b);
+      const currentYear = localParts(Date.now()).year;
+      const previousYears = years.filter(year => year <= currentYear);
+      const startYear = years.includes(currentYear)
+        ? currentYear
+        : (previousYears.length ? previousYears[previousYears.length - 1] : years[0]);
+      const fragment = document.createDocumentFragment();
+      for (const year of years) {
+        const option = document.createElement('option');
+        option.value = String(year);
+        option.textContent = String(year);
+        fragment.append(option);
+      }
+      elements.yearFilter.replaceChildren(fragment);
+      elements.yearFilter.value = String(startYear);
+    }
+
+    function renderNextEvent(now = Date.now()) {
+      const current = localParts(now);
+      elements.currentClock.textContent = `${current.year}-${pad2(current.month)}-${pad2(current.day)} ${pad2(current.hour)}:${pad2(current.minute)}:${pad2(current.second)}`;
+      let low = 0;
+      let high = allEvents.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (allEvents[mid].timestamp <= now) low = mid + 1;
+        else high = mid;
+      }
+      const next = allEvents[low] || null;
+      const previous = allEvents[low - 1] || null;
+      currentNextEvent = next;
+
+      if (!next) {
+        elements.nextName.textContent = 'No future event in dataset';
+        elements.nextDate.textContent = `The available data ends in ${maxYear}.`;
+        elements.nextTime.textContent = '';
+        elements.countdownDays.hidden = true;
+        elements.countdownClock.textContent = '—';
+        elements.copyButton.disabled = true;
+        elements.countdownCopyButton.disabled = true;
+        currentCountdownText = '';
+        updateOrbit(now, previous, null);
+        return;
+      }
+
+      const tag = eventSeason(next.type);
+      const splitAt = tag.indexOf(' ');
+      const icon = tag.slice(0, splitAt);
+      const name = tag.slice(splitAt + 1);
+      elements.nextName.replaceChildren();
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'event-icon';
+      iconSpan.textContent = icon;
+      elements.nextName.append(iconSpan, document.createTextNode(name));
+      elements.nextDate.textContent = formatLocalDate(next.timestamp);
+      elements.nextTime.textContent = `${formatLocalTime(next.timestamp)} hrs. (${offsetLabel(currentOffset)})`;
+      elements.copyButton.disabled = false;
+      elements.countdownCopyButton.disabled = false;
+      updateCountdown(next.timestamp - now);
+      updateOrbit(now, previous, next);
+    }
+
+    function updateCountdown(milliseconds) {
+      const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      if (days > 0) {
+        elements.countdownDays.hidden = false;
+        elements.countdownDays.textContent = `${days} ${days === 1 ? 'Day' : 'Days'}`;
+      } else {
+        elements.countdownDays.hidden = true;
+        elements.countdownDays.textContent = '';
+      }
+      elements.countdownClock.textContent = `${hours}:${pad2(minutes)}:${pad2(seconds)}`;
+      currentCountdownText = `${days > 0 ? `${days} ${days === 1 ? 'Day' : 'Days'} ` : ''}${hours}:${pad2(minutes)}:${pad2(seconds)} hrs.`;
+    }
+
+    function updateOrbit(now, previous, next) {
+      let angle = 270;
+      if (previous && next && next.timestamp > previous.timestamp) {
+        let from = previous.position;
+        let to = next.position;
+        if (to <= from) to += 360;
+        const progress = Math.max(0, Math.min(1, (now - previous.timestamp) / (next.timestamp - previous.timestamp)));
+        angle = from + (to - from) * progress;
+      } else if (next) {
+        angle = next.position;
+      }
+      const radians = angle * Math.PI / 180;
+      const x = 180 + 112 * Math.cos(radians);
+      const y = 170 + 112 * Math.sin(radians);
+      elements.earthHalo.setAttribute('cx', x.toFixed(2));
+      elements.earthHalo.setAttribute('cy', y.toFixed(2));
+      elements.earthDot.setAttribute('cx', x.toFixed(2));
+      elements.earthDot.setAttribute('cy', y.toFixed(2));
+    }
+
+    function renderOtherEvents() {
+      const year = Number(elements.yearFilter.value);
+      elements.otherEvents.replaceChildren();
+      if (!Number.isInteger(year) || year < minYear || year > maxYear) {
+        const message = document.createElement('p');
+        message.className = 'empty-state';
+        message.textContent = `Choose a year from ${minYear} to ${maxYear}.`;
+        elements.otherEvents.append(message);
+        return;
+      }
+      const list = eventsByYear.get(year) || [];
+      const filtered = list;
+      if (!filtered.length) {
+        const message = document.createElement('p');
+        message.className = 'empty-state';
+        message.textContent = 'No events match this selection.';
+        elements.otherEvents.append(message);
+        return;
+      }
+      for (const event of filtered) {
+        const row = document.createElement('div');
+        row.className = 'other-event';
+        const name = document.createElement('div');
+        name.className = 'other-event-name';
+        name.textContent = eventSeason(event.type);
+        const datetime = document.createElement('div');
+        datetime.className = 'other-event-date';
+        datetime.textContent = `${formatLocalDate(event.timestamp)} ${formatLocalTime(event.timestamp)} hrs. (${offsetLabel(currentOffset)})`;
+        row.append(name, datetime);
+        elements.otherEvents.append(row);
+      }
+    }
+
+    function renderAll(now = Date.now()) {
+      renderNextEvent(now);
+      renderOtherEvents();
+    }
+
+    async function copyText(value, statusElement) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const temporary = document.createElement('textarea');
+          temporary.value = value;
+          temporary.style.position = 'fixed';
+          temporary.style.opacity = '0';
+          document.body.append(temporary);
+          temporary.select();
+          const succeeded = document.execCommand('copy');
+          temporary.remove();
+          if (!succeeded) throw new Error('Clipboard copy was blocked by the browser.');
+        }
+        statusElement.textContent = 'Copied';
+      } catch (error) {
+        statusElement.textContent = 'Copy unavailable in this browser';
+      }
+      window.setTimeout(() => { statusElement.textContent = ''; }, 1800);
+    }
+
+    async function copyNextEvent() {
+      if (!currentNextEvent) return;
+      const tag = eventSeason(currentNextEvent.type);
+      const text = `${tag}: ${formatLocalDate(currentNextEvent.timestamp)} ${formatLocalTime(currentNextEvent.timestamp)} hrs. (${offsetLabel(currentOffset)})`;
+      await copyText(text, elements.copyStatus);
+    }
+
+    async function copyCountdown() {
+      if (!currentCountdownText) return;
+      await copyText(currentCountdownText, elements.countdownCopyStatus);
+    }
+
+    async function loadEvents() {
+      try {
+        const response = await fetch('./Events.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Events.json returned HTTP ${response.status}.`);
+        const documentData = await response.json();
+        allEvents = buildEvents(documentData);
+        minYear = Math.min(...eventsByYear.keys());
+        maxYear = Math.max(...eventsByYear.keys());
+        setInitialYear();
+        elements.loading.hidden = true;
+        elements.app.hidden = false;
+        renderAll();
+        window.setInterval(() => renderNextEvent(Date.now()), 1000);
+      } catch (error) {
+        elements.loading.hidden = true;
+        elements.loadError.hidden = false;
+        elements.loadError.innerHTML = `Could not load <code>Events.json</code>. ${escapeHtml(error.message)}<br><br>Keep <code>index.html</code> and <code>Events.json</code> in the same folder, then run <code>python -m http.server 8000</code> in that folder and open <code>http://localhost:8000</code>.`;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    }
+
+    elements.hemisphere.addEventListener('change', () => renderAll());
+    elements.utcOffset.addEventListener('change', () => {
+      currentOffset = elements.utcOffset.value;
+      renderAll();
+    });
+    elements.yearFilter.addEventListener('change', renderOtherEvents);
+    elements.copyButton.addEventListener('click', copyNextEvent);
+    elements.countdownCopyButton.addEventListener('click', copyCountdown);
+
+    setOffsetOptions();
+    loadEvents();
+  </script>
+</body>
+</html>
